@@ -162,7 +162,9 @@ pub fn redact(input: &str) -> RedactionResult {
             priority: 100,
             start: m.start(),
             end: m.end(),
-            replacement: format!("-----BEGIN {label}-----\n****REDACTED****\n-----END {label}-----"),
+            replacement: format!(
+                "-----BEGIN {label}-----\n****REDACTED****\n-----END {label}-----"
+            ),
         });
     }
     for cap in r.pem_truncated.captures_iter(input) {
@@ -447,7 +449,10 @@ fn is_placeholder(val: &str) -> bool {
     if trimmed.starts_with('<') && trimmed.ends_with('>') {
         return true;
     }
-    if trimmed.chars().all(|c| c == '*' || c == 'x' || c == 'X' || c == '.') {
+    if trimmed
+        .chars()
+        .all(|c| c == '*' || c == 'x' || c == 'X' || c == '.')
+    {
         return true;
     }
     let lower = trimmed.to_ascii_lowercase();
@@ -511,23 +516,51 @@ mod tests {
             ghpat = ["github_pat_", "11AAAAAA0123456789abcdef_ABCDEF123456"].concat(),
             stripe = ["sk_", "live_", "51N9xAbCdEfGhIjKlMnOpQrStUvWx"].concat(),
             gcp = ["AIza", "SyDaGmWKa4JsXZ-HjGw7ISLn_3namBGewQe"].concat(),
-            slack = ["xox", "b-", "123456789012-1234567890123-AbCdEfGhIjKlMnOpQrStUvWx"].concat(),
+            slack = [
+                "xox",
+                "b-",
+                "123456789012-1234567890123-AbCdEfGhIjKlMnOpQrStUvWx"
+            ]
+            .concat(),
         );
 
         let res = redact(&sample);
         assert!(res.has_secrets);
-        assert!(res.redacted_text.contains("AWS_ACCESS_KEY_ID=AKIA****REDACTED****"));
-        assert!(res.redacted_text.contains("OPENAI_API_KEY=sk-****REDACTED****"));
-        assert!(res.redacted_text.contains("ANTHROPIC_API_KEY=sk-ant-****REDACTED****"));
+        assert!(res
+            .redacted_text
+            .contains("AWS_ACCESS_KEY_ID=AKIA****REDACTED****"));
+        assert!(res
+            .redacted_text
+            .contains("OPENAI_API_KEY=sk-****REDACTED****"));
+        assert!(res
+            .redacted_text
+            .contains("ANTHROPIC_API_KEY=sk-ant-****REDACTED****"));
         assert!(res.redacted_text.contains("GH_TOKEN=ghp_****REDACTED****"));
-        assert!(res.redacted_text.contains("GH_PAT=github_pat_****REDACTED****"));
-        assert!(res.redacted_text.contains("STRIPE_KEY=sk_live_****REDACTED****"));
+        assert!(res
+            .redacted_text
+            .contains("GH_PAT=github_pat_****REDACTED****"));
+        assert!(res
+            .redacted_text
+            .contains("STRIPE_KEY=sk_live_****REDACTED****"));
         assert!(res.redacted_text.contains("GCP_KEY=AIza****REDACTED****"));
-        assert!(res.redacted_text.contains("SLACK_BOT=xoxb-****REDACTED****"));
+        assert!(res
+            .redacted_text
+            .contains("SLACK_BOT=xoxb-****REDACTED****"));
 
         let labels = res.unique_labels();
-        for expected in ["AWS", "OpenAI", "Anthropic", "GitHub", "Stripe", "GCP", "Slack"] {
-            assert!(labels.iter().any(|l| l == expected), "missing label {expected} in {labels:?}");
+        for expected in [
+            "AWS",
+            "OpenAI",
+            "Anthropic",
+            "GitHub",
+            "Stripe",
+            "GCP",
+            "Slack",
+        ] {
+            assert!(
+                labels.iter().any(|l| l == expected),
+                "missing label {expected} in {labels:?}"
+            );
         }
     }
 
@@ -544,10 +577,18 @@ mod tests {
         );
         let res = redact(&sample);
         assert!(res.has_secrets);
-        assert!(res.redacted_text.contains("Authorization: Bearer eyJ****REDACTED_JWT****"));
-        assert!(res.redacted_text.contains("Authorization: Bearer ****REDACTED****"));
-        assert!(res.redacted_text.contains("DATABASE_URL=postgres://admin:****REDACTED****@prod.db.internal:5432/app"));
-        assert!(res.redacted_text.contains("-----BEGIN RSA PRIVATE KEY-----\n****REDACTED****\n-----END RSA PRIVATE KEY-----"));
+        assert!(res
+            .redacted_text
+            .contains("Authorization: Bearer eyJ****REDACTED_JWT****"));
+        assert!(res
+            .redacted_text
+            .contains("Authorization: Bearer ****REDACTED****"));
+        assert!(res
+            .redacted_text
+            .contains("DATABASE_URL=postgres://admin:****REDACTED****@prod.db.internal:5432/app"));
+        assert!(res.redacted_text.contains(
+            "-----BEGIN RSA PRIVATE KEY-----\n****REDACTED****\n-----END RSA PRIVATE KEY-----"
+        ));
         assert!(!res.redacted_text.contains("SuperS3cretPass!"));
         assert!(!res.redacted_text.contains("MIIEpAIBAAKCAQEA"));
     }
@@ -563,7 +604,9 @@ normal_text = hello world 12345";
         assert!(res.has_secrets);
         assert!(res.redacted_text.contains("DB_PASSWORD=****REDACTED****"));
         assert!(res.redacted_text.contains("signing: ****REDACTED****"));
-        assert!(res.redacted_text.contains("normal_text = hello world 12345"));
+        assert!(res
+            .redacted_text
+            .contains("normal_text = hello world 12345"));
     }
 
     #[test]
@@ -606,10 +649,9 @@ normal_text = hello world 12345";
     #[test]
     fn redactor_executes_under_one_millisecond() {
         let key = ["sk-proj-", "1234567890abcdefghijklmnopQRSTUV"].concat();
-        let input = format!(
-            "OPENAI_API_KEY={key}\nDATABASE_URL=postgres://u:p123456@localhost:5432/db\n"
-        )
-        .repeat(4);
+        let input =
+            format!("OPENAI_API_KEY={key}\nDATABASE_URL=postgres://u:p123456@localhost:5432/db\n")
+                .repeat(4);
         // Warm up regex OnceLock
         let _ = redact(&input);
         let start = Instant::now();

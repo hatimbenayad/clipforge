@@ -17,7 +17,10 @@ impl AppPaths {
     pub fn resolve() -> Result<Self> {
         let base = std::env::var_os("LOCALAPPDATA")
             .map(PathBuf::from)
-            .or_else(|| std::env::var_os("USERPROFILE").map(|p| PathBuf::from(p).join("AppData").join("Local")))
+            .or_else(|| {
+                std::env::var_os("USERPROFILE")
+                    .map(|p| PathBuf::from(p).join("AppData").join("Local"))
+            })
             .ok_or_else(|| anyhow!("Unable to resolve LOCALAPPDATA directory"))?;
         Ok(Self::with_base_dir(base.join("clipforge")))
     }
@@ -37,8 +40,9 @@ impl AppPaths {
     pub fn ensure_dirs(&self) -> Result<()> {
         fs::create_dir_all(&self.data_dir)
             .with_context(|| format!("Failed to create data dir {}", self.data_dir.display()))?;
-        fs::create_dir_all(&self.images_dir)
-            .with_context(|| format!("Failed to create images dir {}", self.images_dir.display()))?;
+        fs::create_dir_all(&self.images_dir).with_context(|| {
+            format!("Failed to create images dir {}", self.images_dir.display())
+        })?;
         Ok(())
     }
 }
@@ -120,11 +124,14 @@ impl Config {
         paths.ensure_dirs()?;
         if !paths.config_path.exists() {
             let cfg = Self::default();
-            let serialized = toml::to_string_pretty(&cfg)
-                .context("Failed to serialize default config.toml")?;
+            let serialized =
+                toml::to_string_pretty(&cfg).context("Failed to serialize default config.toml")?;
             let header = "# clipforge configuration — 100% local, zero telemetry\n\n";
             fs::write(&paths.config_path, format!("{header}{serialized}")).with_context(|| {
-                format!("Failed to write default config to {}", paths.config_path.display())
+                format!(
+                    "Failed to write default config to {}",
+                    paths.config_path.display()
+                )
             })?;
             return Ok(cfg);
         }
@@ -133,7 +140,10 @@ impl Config {
             format!("Failed to read config file {}", paths.config_path.display())
         })?;
         let cfg: Self = toml::from_str(&raw).with_context(|| {
-            format!("Failed to parse TOML config at {}", paths.config_path.display())
+            format!(
+                "Failed to parse TOML config at {}",
+                paths.config_path.display()
+            )
         })?;
         Ok(cfg)
     }

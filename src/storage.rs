@@ -440,9 +440,9 @@ impl Storage {
     }
 
     pub fn health_check(&self) -> Result<usize> {
-        let integrity: String =
-            self.conn
-                .query_row("PRAGMA quick_check(1)", [], |row| row.get(0))?;
+        let integrity: String = self
+            .conn
+            .query_row("PRAGMA quick_check(1)", [], |row| row.get(0))?;
         if integrity != "ok" {
             anyhow::bail!("SQLite quick_check failed: {integrity}");
         }
@@ -474,7 +474,11 @@ impl Storage {
         Ok(())
     }
 
-    fn collect_image_paths<P: rusqlite::Params>(&self, sql: &str, params: P) -> Result<Vec<String>> {
+    fn collect_image_paths<P: rusqlite::Params>(
+        &self,
+        sql: &str,
+        params: P,
+    ) -> Result<Vec<String>> {
         let mut stmt = self.conn.prepare(sql)?;
         let rows = stmt
             .query_map(params, |row| row.get::<_, String>(0))?
@@ -672,7 +676,13 @@ mod tests {
 
         let r1 = redact("SELECT * FROM users WHERE active = 1");
         store
-            .insert_text_clip("SELECT * FROM users WHERE active = 1", "dbeaver.exe", &r1, 15, 100)
+            .insert_text_clip(
+                "SELECT * FROM users WHERE active = 1",
+                "dbeaver.exe",
+                &r1,
+                15,
+                100,
+            )
             .unwrap();
         let r2 = redact("AKIAIOSFODNN7EXAMPLE");
         store
@@ -738,7 +748,9 @@ mod tests {
             .contains("sk_live_****REDACTED****"));
 
         // SQL fallback search finds screenshot by OCR text.
-        let sql_hits = store.search_fallback_sql("Terminal screenshot", 10).unwrap();
+        let sql_hits = store
+            .search_fallback_sql("Terminal screenshot", 10)
+            .unwrap();
         assert_eq!(sql_hits.len(), 1);
         assert_eq!(sql_hits[0].id, img_id);
 

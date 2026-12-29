@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Windows x86_64 (fmt, clippy, test, release size)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo registry & target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Run unit tests
+        run: cargo test --verbose
+
+      - name: Build stripped release binary
+        run: cargo build --release
+
+      - name: Enforce < 10 MB release binary budget & smoke-test CLI
+        shell: pwsh
+        run: |
+          $exe = Get-Item "target/release/clipforge.exe"
+          $mb = [Math]::Round($exe.Length / 1MB, 2)
+          Write-Host "Release binary size: $($exe.Length) bytes ($mb MB)"
+          if ($exe.Length -ge 10MB) {
+            throw "Release binary exceeded 10 MB budget ($mb MB)"
+          }
+
+          $sample = "OPENAI_API_KEY=" + "sk-" + "proj-" + "1234567890abcdefghijklmnopQRSTUV"
+          $redacted = $sample | .\target\release\clipforge.exe redact
+          if ($redacted -notmatch "sk-\*\*\*\*REDACTED\*\*\*\*") {
+            throw "CLI redact smoke test failed: $redacted"
+          }
+          Write-Host "CLI redact smoke test passed: $redacted"

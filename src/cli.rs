@@ -153,7 +153,10 @@ pub fn run_doctor() -> Result<()> {
                 Ok(mgr) => match mgr.register(hk) {
                     Ok(()) => {
                         let _ = mgr.unregister(hk);
-                        println!("[OK]   Hotkey: '{}' registered & released cleanly", cfg.hotkey);
+                        println!(
+                            "[OK]   Hotkey: '{}' registered & released cleanly",
+                            cfg.hotkey
+                        );
                     }
                     Err(err) => {
                         println!(

@@ -24,7 +24,9 @@ use windows::Win32::System::DataExchange::{
     RegisterClipboardFormatW, RemoveClipboardFormatListener, SetClipboardData,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock, GMEM_MOVEABLE};
+use windows::Win32::System::Memory::{
+    GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock, GMEM_MOVEABLE,
+};
 use windows::Win32::System::Threading::{
     GetCurrentProcess, GetCurrentThreadId, OpenProcess, QueryFullProcessImageNameW,
     SetProcessWorkingSetSize, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
@@ -172,9 +174,8 @@ fn run_message_loop(
         None
     };
 
-    let fmt_exclude_monitor = unsafe {
-        RegisterClipboardFormatW(w!("ExcludeClipboardContentFromMonitorProcessing"))
-    };
+    let fmt_exclude_monitor =
+        unsafe { RegisterClipboardFormatW(w!("ExcludeClipboardContentFromMonitorProcessing")) };
     let fmt_can_include_history =
         unsafe { RegisterClipboardFormatW(w!("CanIncludeInClipboardHistory")) };
     let fmt_viewer_ignore = unsafe { RegisterClipboardFormatW(w!("Clipboard Viewer Ignore")) };
@@ -309,7 +310,8 @@ fn handle_clipboard_update(hwnd: HWND, state: &mut ListenerState) {
     };
 
     // Check CanIncludeInClipboardHistory DWORD == 0.
-    if state.fmt_can_include_history != 0 && is_history_format_blocked(state.fmt_can_include_history)
+    if state.fmt_can_include_history != 0
+        && is_history_format_blocked(state.fmt_can_include_history)
     {
         return;
     }
@@ -328,7 +330,9 @@ fn handle_clipboard_update(hwnd: HWND, state: &mut ListenerState) {
                 ) {
                     Ok(Some(_id)) => notify_ui(&state.revision, &state.repaint_cb),
                     Ok(None) => {} // consecutive duplicate
-                    Err(err) => eprintln!("[clipforge::clipboard] Failed to save text clip: {err:#}"),
+                    Err(err) => {
+                        eprintln!("[clipforge::clipboard] Failed to save text clip: {err:#}")
+                    }
                 }
             }
         }
@@ -356,7 +360,11 @@ fn handle_clipboard_update(hwnd: HWND, state: &mut ListenerState) {
     }
 }
 
-fn save_captured_image(state: &mut ListenerState, rgba: &RgbaImage, source_app: &str) -> Result<()> {
+fn save_captured_image(
+    state: &mut ListenerState,
+    rgba: &RgbaImage,
+    source_app: &str,
+) -> Result<()> {
     let mut png_bytes = Vec::new();
     rgba.write_to(&mut Cursor::new(&mut png_bytes), ImageFormat::Png)
         .context("Failed to encode captured screenshot as PNG")?;
@@ -580,7 +588,12 @@ pub fn hide_window_native(raw_hwnd: isize) {
 pub fn post_close_native(raw_hwnd: isize) {
     if raw_hwnd != 0 {
         unsafe {
-            let _ = PostMessageW(HWND(raw_hwnd as *mut c_void), WM_CLOSE, WPARAM(0), LPARAM(0));
+            let _ = PostMessageW(
+                HWND(raw_hwnd as *mut c_void),
+                WM_CLOSE,
+                WPARAM(0),
+                LPARAM(0),
+            );
         }
     }
 }
@@ -787,7 +800,11 @@ pub fn decode_dib_to_rgba(dib: &[u8]) -> Result<RgbaImage> {
             }
             let mut all_alpha_zero = true;
             for y in 0..height as usize {
-                let src_y = if top_down { y } else { (height as usize - 1) - y };
+                let src_y = if top_down {
+                    y
+                } else {
+                    (height as usize - 1) - y
+                };
                 let src_row = &pixels[src_y * stride..(src_y + 1) * stride];
                 let dst_row = &mut out[y * stride..(y + 1) * stride];
                 for x in 0..width as usize {
@@ -821,7 +838,11 @@ pub fn decode_dib_to_rgba(dib: &[u8]) -> Result<RgbaImage> {
                 return Err(anyhow!("Truncated 24-bit DIB pixel data"));
             }
             for y in 0..height as usize {
-                let src_y = if top_down { y } else { (height as usize - 1) - y };
+                let src_y = if top_down {
+                    y
+                } else {
+                    (height as usize - 1) - y
+                };
                 let src_row = &pixels[src_y * stride..(src_y + 1) * stride];
                 let dst_row = &mut out[y * (width as usize) * 4..(y + 1) * (width as usize) * 4];
                 for x in 0..width as usize {
@@ -878,7 +899,10 @@ pub fn encode_rgba_to_dib(img: &RgbaImage) -> Vec<u8> {
     };
 
     let header_bytes = unsafe {
-        std::slice::from_raw_parts((&header as *const BITMAPINFOHEADER) as *const u8, header_size)
+        std::slice::from_raw_parts(
+            (&header as *const BITMAPINFOHEADER) as *const u8,
+            header_size,
+        )
     };
     out.extend_from_slice(header_bytes);
 

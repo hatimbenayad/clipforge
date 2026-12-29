@@ -104,8 +104,8 @@ pub fn run_app(config: Config, paths: AppPaths, start_open: bool) -> Result<()> 
     let hotkey = config.parsed_hotkey()?;
     let hotkey_id = hotkey.id();
 
-    let hotkey_manager = GlobalHotKeyManager::new()
-        .context("Failed to initialize Windows global hotkey manager")?;
+    let hotkey_manager =
+        GlobalHotKeyManager::new().context("Failed to initialize Windows global hotkey manager")?;
     hotkey_manager
         .register(hotkey)
         .with_context(|| format!("Failed to register global hotkey '{}'", config.hotkey))?;
@@ -228,11 +228,7 @@ pub fn run_app(config: Config, paths: AppPaths, start_open: bool) -> Result<()> 
     run_res.map_err(|err| anyhow::anyhow!("eframe error: {err}"))
 }
 
-fn install_hotkey_handler(
-    hotkey_id: u32,
-    bridge: Arc<WakeBridge>,
-    tx: mpsc::Sender<UiEvent>,
-) {
+fn install_hotkey_handler(hotkey_id: u32, bridge: Arc<WakeBridge>, tx: mpsc::Sender<UiEvent>) {
     GlobalHotKeyEvent::set_event_handler(Some(move |ev: GlobalHotKeyEvent| {
         if ev.id == hotkey_id && ev.state == HotKeyState::Pressed {
             bridge.toggle_from_system_event(&tx);
@@ -630,7 +626,11 @@ impl ClipforgeApp {
             if let Some(clip_id) = self.visible_clip(self.selected_idx).map(|c| c.id) {
                 if let Ok(pinned) = self.storage.toggle_pin(clip_id) {
                     self.reload_clips();
-                    self.flash(if pinned { "Clip pinned" } else { "Clip unpinned" });
+                    self.flash(if pinned {
+                        "Clip pinned"
+                    } else {
+                        "Clip unpinned"
+                    });
                 }
             }
         }
@@ -891,7 +891,11 @@ impl eframe::App for ClipforgeApp {
 
         // Main Scrollable Clip List
         egui::CentralPanel::default()
-            .frame(Frame::new().fill(BG_ROOT).inner_margin(Margin::symmetric(10, 8)))
+            .frame(
+                Frame::new()
+                    .fill(BG_ROOT)
+                    .inner_margin(Margin::symmetric(10, 8)),
+            )
             .show(ctx, |ui| {
                 let count = self.visible_clip_count();
                 if count == 0 {

@@ -4,7 +4,11 @@ version = "0.1.0"
 edition = "2021"
 description = "Sub-10MB native Rust Windows clipboard manager with offline screenshot OCR and automatic secret redaction."
 license = "MIT"
+readme = "README.md"
+homepage = "https://github.com/hatimbenayad/clipforge"
 repository = "https://github.com/hatimbenayad/clipforge"
+keywords = ["clipboard", "windows", "secrets", "ocr", "redactor"]
+categories = ["command-line-utilities", "development-tools", "os::windows-apis"]
 
 [dependencies]
 anyhow = "1"
