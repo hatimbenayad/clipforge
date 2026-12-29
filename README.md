@@ -1,6 +1,6 @@
 # clipforge
 
-[![CI](https://github.com/hatimbenayad/clipforge/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/hatimbenayad/clipforge/actions/workflows/ci.yml)
+[![CI](https://github.com/hatimbenayad/clipforge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hatimbenayad/clipforge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4E7FA8.svg)](LICENSE)
 [![Platform: Windows x64](https://img.shields.io/badge/platform-Windows%20x64-13171D.svg)](#build--run)
 
@@ -33,6 +33,15 @@
 ---
 
 ## Build & Run
+
+### Download Prebuilt Windows Binary (Fastest)
+
+```powershell
+irm https://github.com/hatimbenayad/clipforge/releases/latest/download/clipforge-v0.1.0-x86_64-pc-windows-msvc.zip -OutFile clipforge.zip
+Expand-Archive clipforge.zip -DestinationPath "$env:LOCALAPPDATA\clipforge" -Force
+```
+
+### Build from Source
 
 Requires Windows 10/11 and the Rust MSVC toolchain (`x86_64-pc-windows-msvc`).
 
