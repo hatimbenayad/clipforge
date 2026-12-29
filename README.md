@@ -1,5 +1,9 @@
 # clipforge
 
+[![CI](https://github.com/hatimbenayad/clipforge/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/hatimbenayad/clipforge/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-4E7FA8.svg)](LICENSE)
+[![Platform: Windows x64](https://img.shields.io/badge/platform-Windows%20x64-13171D.svg)](#build--run)
+
 > Sub-10MB native Rust Windows clipboard manager with offline screenshot OCR and automatic secret redaction.
 
 `clipforge` replaces the sluggish `Win+V` menu for developers. It runs 100% locally with zero network calls and zero telemetry, listens to clipboard updates via native Win32 events (`WM_CLIPBOARDUPDATE` — zero CPU polling), extracts searchable text from copied screenshots via offline WinRT `Windows.Media.Ocr`, and **automatically detects and masks API keys, JWTs, `.env` secrets, connection strings, and private keys** before you accidentally paste them into a chat, LLM prompt, or screen share.
